@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wellence — Revenue Forecast</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --brand:#7d68e6;--brand-dim:rgba(125,104,230,0.1);
+  --bg:#e0d9ff;--card:#f6f4ff;--border:#e9e5ff;--border2:#d4cefc;
+  --tx:#111111;--mu:#6b7280;--hi:#4b5565;
+  --teal:#059669;--teal-d:rgba(5,150,105,0.09);
+  --amber:#b45309;--amber-d:rgba(180,83,9,0.09);
+  --purple:#6d28d9;--purple-d:rgba(109,40,217,0.09);
+  --r:8px;--rl:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;line-height:1.6;}
+.wrap{max-width:940px;margin:0 auto;padding:36px 28px;}
+
+.brand-row{display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+.logo-mark{width:32px;height:32px;background:var(--brand);border-radius:8px;display:flex;align-items:center;justify-content:center;}
+.logo-mark span{color:#fff;font-size:14px;font-weight:700;letter-spacing:-.5px;}
+.brand-name{font-size:16px;font-weight:600;color:var(--tx);}
+.brand-tag{font-size:12px;color:var(--mu);}
+
+.investor-desc{background:var(--card);border:1px solid var(--border2);border-radius:var(--rl);padding:20px 24px;margin-bottom:24px;}
+.investor-desc h2{font-size:14px;font-weight:600;color:var(--tx);margin-bottom:10px;}
+.investor-desc p{font-size:13px;color:var(--hi);line-height:1.75;margin-bottom:8px;}
+.investor-desc p:last-child{margin-bottom:0;}
+.investor-desc ul{font-size:13px;color:var(--hi);line-height:1.75;padding-left:20px;margin-top:6px;}
+.investor-desc ul li{margin-bottom:4px;}
+strong.hi{color:var(--tx);}
+
+h1{font-size:20px;font-weight:600;color:var(--tx);margin-bottom:4px;}
+.sub{font-size:12px;color:var(--mu);margin-bottom:22px;}
+
+.mrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px;}
+.mc{background:var(--card);border-radius:var(--r);padding:14px 16px;border:1px solid var(--border);}
+.ml{font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;}
+.mv{font-size:20px;font-weight:600;}
+.ms{font-size:11px;color:var(--hi);margin-top:3px;}
+
+.trow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px;}
+.trig{border-radius:var(--r);padding:12px 15px;border:1px solid;}
+.t1{background:var(--teal-d);border-color:rgba(5,150,105,0.22);}
+.t2{background:var(--amber-d);border-color:rgba(180,83,9,0.22);}
+.t3{background:var(--purple-d);border-color:rgba(109,40,217,0.22);}
+.th{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;}
+.t1 .th{color:var(--teal);}
+.t2 .th{color:var(--amber);}
+.t3 .th{color:var(--purple);}
+.tv{font-size:15px;font-weight:600;color:var(--tx);margin-bottom:4px;}
+.td2{font-size:11px;color:var(--mu);line-height:1.55;}
+
+.cbox{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:22px;margin-bottom:14px;}
+.cbox h3{font-size:12px;font-weight:600;color:var(--hi);margin-bottom:12px;}
+.leg{display:flex;flex-wrap:wrap;gap:18px;margin-bottom:14px;}
+.leg span{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--mu);}
+.ch-wrap{position:relative;height:320px;}
+
+.assump-box{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:18px 22px;margin-bottom:14px;}
+.assump-box h3{font-size:10px;font-weight:600;color:var(--hi);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px;}
+.assump-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+.ap{background:var(--bg);border-radius:var(--r);padding:10px 12px;}
+.ap-l{font-size:10px;color:var(--mu);margin-bottom:4px;}
+.ap-v{font-size:14px;font-weight:600;color:var(--tx);}
+
+.qt{width:100%;border-collapse:collapse;font-size:12px;}
+.qt th{font-size:10px;color:var(--hi);font-weight:600;text-align:right;padding:7px 10px;border-bottom:1px solid var(--border);}
+.qt th:first-child,.qt th.lh{text-align:left;}
+.qt td{text-align:right;padding:7px 10px;color:var(--mu);border-bottom:1px solid var(--border);}
+.qt td:first-child{text-align:left;color:var(--tx);font-weight:500;}
+.qt tr.m10 td{color:var(--teal);}
+.qt tr.m40 td{color:var(--amber);}
+.qt tr.m83 td{color:var(--purple);font-weight:600;}
+.qt tr.seed-split td{border-top:2px solid rgba(125,104,230,0.25);}
+.seed-lbl{font-size:9px;color:var(--brand);background:var(--brand-dim);padding:1px 7px;border-radius:3px;margin-left:6px;font-weight:500;}
+.shared-lbl{font-size:9px;color:var(--mu);background:var(--bg);padding:1px 6px;border-radius:3px;margin-left:6px;}
+
+.footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--border);font-size:11px;color:var(--hi);display:flex;justify-content:space-between;align-items:center;}
+.footer a{color:var(--brand);text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="brand-row">
+  <div class="logo-mark"><span>W</span></div>
+  <div>
+    <div class="brand-name">Wellence</div>
+    <div class="brand-tag">AI copilot for managers</div>
+  </div>
+</div>
+
+<div class="investor-desc">
+  <h2>How to read this model</h2>
+  <p>This document presents a 24-month revenue forecast for Wellence (April 2026 – March 2028), covering two scenarios that share the same £500k pre-seed raise and identical execution through the whole of 2026.</p>
+  <ul>
+    <li><strong class="hi">Trajectory A</strong> reflects growth on pre-seed capital only. A small team (engineering, sales, customer success) is in place throughout. Enterprise partners are added at a measured pace the team can support.</li>
+    <li><strong class="hi">Trajectory B</strong> reflects the same 2026 execution, followed by a seed raise that closes at year-end 2026. From January 2027, Wellence executes with seed capital: a fuller team, faster SMB pilot velocity, and a deeper enterprise pipeline. The ramp through H1 2027 reflects realistic onboarding and process maturation — not an overnight step-change.</li>
+  </ul>
+  <p style="margin-top:10px">Revenue comprises two streams: <strong class="hi">SMB clients</strong> (organisations of ~200 people, priced at approximately £5/user/month) and <strong class="hi">enterprise partners</strong> (divisional deployments of 200–1,000 users, with expansion across further divisions over time). A 5% monthly churn rate applies from month 6 of each client's tenure. Both SMB and enterprise churn are included.</p>
+  <p>The <strong class="hi">£10k MRR threshold</strong> (expected Q4 2026) is the signal that triggers the seed raise process. The raise runs October–December 2026, with capital deployed from January 2027. This milestone and the seed are reflected in the chart shading and milestone markers.</p>
+</div>
+
+<h1>Revenue forecast — two trajectories</h1>
+<p class="sub">April 2026 – March 2028 &nbsp;·&nbsp; SMB + enterprise &nbsp;·&nbsp; Quarterly view &nbsp;·&nbsp; £500k pre-seed</p>
+
+<div class="mrow" id="metrics"></div>
+<div class="trow" id="triggers"></div>
+
+<div class="cbox">
+  <h3>MRR trajectory &nbsp;<span style="font-weight:400;color:var(--mu)">Left axis: ARR &nbsp;·&nbsp; Right axis: MRR &nbsp;·&nbsp; Shaded zone: seed raise window</span></h3>
+  <div class="leg" id="legend"></div>
+  <div class="ch-wrap"><canvas id="ch"></canvas></div>
+</div>
+
+<div class="assump-box">
+  <h3>Key assumptions</h3>
+  <div class="assump-grid">
+    <div class="ap"><div class="ap-l">Pilot → paid conversion</div><div class="ap-v">50%</div></div>
+    <div class="ap"><div class="ap-l">Initial MRR / SMB client</div><div class="ap-v">£400</div></div>
+    <div class="ap"><div class="ap-l">Expanded MRR / SMB client</div><div class="ap-v">£800 at month 3</div></div>
+    <div class="ap"><div class="ap-l">Monthly churn rate</div><div class="ap-v">5% from month 6</div></div>
+    <div class="ap"><div class="ap-l">SMB pricing</div><div class="ap-v">~£5/user/month</div></div>
+    <div class="ap"><div class="ap-l">Enterprise scope</div><div class="ap-v">Division (200–1,000 users)</div></div>
+    <div class="ap"><div class="ap-l">Traj B ramp (Q1 2027)</div><div class="ap-v">+20% vs A</div></div>
+    <div class="ap"><div class="ap-l">Traj B ramp (Q2 2027)</div><div class="ap-v">+50% vs A</div></div>
+    <div class="ap"><div class="ap-l">Traj B ramp (Q3/Q4 2027)</div><div class="ap-v">+80% / ×2 vs A</div></div>
+  </div>
+</div>
+
+<div class="cbox">
+  <h3>Quarterly breakdown</h3>
+  <div style="overflow-x:auto">
+    <table class="qt" id="qtbl"></table>
+  </div>
+</div>
+
+<div class="footer">
+  <span>Wellence &nbsp;·&nbsp; Confidential &nbsp;·&nbsp; March 2026</span>
+  <span><a href="https://wellence.me">wellence.me</a></span>
+</div>
+
+</div>
+
+<script>
+var MONTHS=24,QI=[2,5,8,11,14,17,20,23];
+var QL=["Q2 '26","Q3 '26","Q4 '26","Q1 '27","Q2 '27","Q3 '27","Q4 '27","Q1 '28"];
+var ML=(function(){var a=[];for(var i=0;i<24;i++){var x=new Date(2026,3+i);a.push(x.toLocaleDateString('en-GB',{month:'short',year:"2-digit"}));}return a;})();
+var PILOTS={
+  a:[2,4,6,3,3,8,10,10,5, 6,14,16,16,18,18,10,10,22,22,22,12,12,24,26],
+  b:[2,4,6,3,3,8,10,10,5, 7,17,19,24,27,27,15,15,39,44,44,24,24,50,54]
+};
+var ENT={
+  a:[
+    {startM:2, initMRR:1500,expMRR:3000, expAt:4},
+    {startM:5, initMRR:1500,expMRR:3500, expAt:4},
+    {startM:10,initMRR:1200,expMRR:2500, expAt:5},
+    {startM:16,initMRR:1500,expMRR:3000, expAt:5},
+    {startM:21,initMRR:1200,expMRR:2500, expAt:6}
+  ],
+  b:[
+    {startM:2, initMRR:1500,expMRR:3000, expAt:4},
+    {startM:5, initMRR:1500,expMRR:3500, expAt:4},
+    {startM:9, initMRR:2500,expMRR:7500, expAt:4},
+    {startM:12,initMRR:3500,expMRR:10000,expAt:4},
+    {startM:15,initMRR:4000,expMRR:13000,expAt:5},
+    {startM:19,initMRR:5000,expMRR:16000,expAt:5}
+  ]
+};
+var A={conv:0.5,init:400,expAt:3,expM:800,churn:0.05};
+
+function surv(t,cr){if(t<6)return 1;return Math.pow(1-cr,t-5);}
+function calcSMB(pilots){
+  var cohorts=[{s:0,n:1}],out=[];
+  for(var m=0;m<MONTHS;m++){
+    if(m>0){var nc=pilots[m-1]*A.conv;if(nc>0.01)cohorts.push({s:m,n:nc});}
+    var mrr=0;
+    for(var i=0;i<cohorts.length;i++){var c=cohorts[i],t=m-c.s;mrr+=c.n*(t>=A.expAt?A.expM:A.init)*surv(t,A.churn);}
+    out.push(Math.round(mrr));
+  }
+  return out;
+}
+function calcEnt(ents){
+  var out=[];
+  for(var m=0;m<MONTHS;m++){
+    var mrr=0;
+    for(var i=0;i<ents.length;i++){var e=ents[i];if(m>=e.startM){var t=m-e.startM;mrr+=(t>=e.expAt?e.expMRR:e.initMRR)*surv(t,A.churn);}}
+    out.push(Math.round(mrr));
+  }
+  return out;
+}
+function qtr(arr){return QI.map(function(i){return arr[i];});}
+function fm(v){if(v>=1e6)return'£'+(v/1e6).toFixed(2)+'m';if(v>=1000)return'£'+(v/1000).toFixed(1)+'k';return'£'+Math.round(v);}
+function fa(v){return fm(v*12);}
+function qms(q,t){for(var i=0;i<q.length;i++)if(q[i]>=t)return QL[i];return'—';}
+
+var sA=calcSMB(PILOTS.a),sB=calcSMB(PILOTS.b);
+var eA=calcEnt(ENT.a),eB=calcEnt(ENT.b);
+var tA=sA.map(function(v,i){return v+eA[i];});
+var tB=sB.map(function(v,i){return v+eB[i];});
+var qA=qtr(tA),qB=qtr(tB);
+var qsA=qtr(sA),qsB=qtr(sB),qeA=qtr(eA),qeB=qtr(eB);
+
+// Metrics
+var aE=qA[qA.length-1],bE=qB[qB.length-1];
+document.getElementById('metrics').innerHTML=
+  '<div class="mc"><div class="ml">Traj A — Q1 2028 MRR</div><div class="mv" style="color:#6b7280">'+fm(aE)+'</div><div class="ms">ARR: '+fa(aE)+'</div></div>'+
+  '<div class="mc"><div class="ml">Traj B — Q1 2028 MRR</div><div class="mv" style="color:var(--brand)">'+fm(bE)+'</div><div class="ms">ARR: '+fa(bE)+'</div></div>'+
+  '<div class="mc"><div class="ml">Traj B — ARR run rate</div><div class="mv" style="color:var(--purple)">'+fa(bE)+'</div><div class="ms">at Q1 2028</div></div>'+
+  '<div class="mc"><div class="ml">Seed uplift at Q1 2028</div><div class="mv" style="color:var(--amber)">'+fm(bE-aE)+'</div><div class="ms">MRR delta from seed</div></div>';
+
+// Triggers
+var m10=qms(qA,10000);
+document.getElementById('triggers').innerHTML=
+  '<div class="trig t1"><div class="th">£10k MRR — seed signal</div><div class="tv">'+m10+'</div><div class="td2">Both trajectories identical to this point.<br>Seed raise Oct–Dec 2026. Capital deploys Jan 2027.</div></div>'+
+  '<div class="trig t2"><div class="th">£40k MRR — scale milestone</div><div class="tv">'+qms(qA,40000)+'&nbsp;/&nbsp;'+qms(qB,40000)+'</div><div class="td2">Traj A / Traj B<br>Series A readiness signal</div></div>'+
+  '<div class="trig t3"><div class="th">£1m ARR milestone</div><div class="tv">'+qms(qA,83333)+'&nbsp;/&nbsp;'+qms(qB,83333)+'</div><div class="td2">Traj A / Traj B<br>SMB + enterprise combined</div></div>';
+
+// Chart
+var maxV=Math.max.apply(null,qA.concat(qB))*1.12;
+document.getElementById('legend').innerHTML=
+  '<span><b style="display:inline-block;width:20px;height:2px;background:#9b8fd4;vertical-align:middle;border-radius:1px"></b>Trajectory A — £500k pre-seed only</span>'+
+  '<span><b style="display:inline-block;width:20px;height:2.5px;background:#7d68e6;vertical-align:middle;border-radius:1px"></b>Trajectory B — pre-seed + seed raise</span>'+
+  '<span><b style="display:inline-block;width:20px;height:0;border-top:2px dashed rgba(0,0,0,0.18);vertical-align:middle"></b>Milestones</span>';
+
+var refP={id:'ref',afterDraw:function(c){
+  var ctx=c.ctx,xs=c.scales.x,ys=c.scales.y;
+  var x1=xs.getPixelForValue(1),x2=xs.getPixelForValue(3);
+  ctx.save();ctx.fillStyle='rgba(125,104,230,0.07)';ctx.fillRect(x1,ys.top,x2-x1,ys.bottom-ys.top);
+  ctx.font='9px -apple-system,sans-serif';ctx.fillStyle='rgba(109,40,217,0.45)';
+  ctx.fillText('Seed raise',x1+4,ys.top+12);ctx.fillText('Oct–Dec',x1+4,ys.top+23);ctx.restore();
+  [{v:10000,col:'#059669',lbl:'£10k MRR'},{v:40000,col:'#b45309',lbl:'£40k MRR'},{v:83333,col:'#6d28d9',lbl:'£1m ARR'}].forEach(function(mk){
+    var yp=ys.getPixelForValue(mk.v);
+    if(yp<ys.top||yp>ys.bottom)return;
+    ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle=mk.col;ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(xs.left,yp);ctx.lineTo(xs.right,yp);ctx.stroke();
+    ctx.setLineDash([]);ctx.font='10px -apple-system,sans-serif';ctx.fillStyle=mk.col;
+    var tw=ctx.measureText(mk.lbl).width;ctx.fillText(mk.lbl,xs.right-tw-6,yp-4);ctx.restore();
+  });
+}};
+
+new Chart(document.getElementById('ch'),{
+  type:'line',
+  data:{labels:QL,datasets:[
+    {label:'Traj A',data:qA,yAxisID:'y',borderColor:'#9b8fd4',backgroundColor:'rgba(155,143,212,0.07)',fill:true,tension:0.35,pointRadius:4,pointHoverRadius:6,borderWidth:2,pointBackgroundColor:'#9b8fd4'},
+    {label:'Traj B',data:qB,yAxisID:'y',borderColor:'#7d68e6',backgroundColor:'rgba(125,104,230,0.08)',fill:true,tension:0.35,pointRadius:4,pointHoverRadius:6,borderWidth:2.5,pointBackgroundColor:'#7d68e6'}
+  ]},
+  plugins:[refP],
+  options:{responsive:true,maintainAspectRatio:false,
+    interaction:{intersect:false,mode:'index'},
+    plugins:{legend:{display:false},tooltip:{
+      backgroundColor:'#f6f4ff',borderColor:'#e9e5ff',borderWidth:1,titleColor:'#111',bodyColor:'#6b7280',padding:10,
+      callbacks:{label:function(c){return' '+c.dataset.label+': '+fm(c.parsed.y)+' MRR ('+fa(c.parsed.y)+' ARR)';}}
+    }},
+    scales:{
+      x:{ticks:{font:{size:11},color:'#6b7280'},grid:{color:'rgba(0,0,0,0.04)'},border:{color:'#e9e5ff'}},
+      y:{position:'left',min:0,max:maxV,title:{display:true,text:'ARR',font:{size:10},color:'#6b7280'},ticks:{font:{size:10},color:'#6b7280',callback:function(v){return fa(v);}},grid:{color:'rgba(0,0,0,0.05)'},border:{color:'#e9e5ff'}},
+      y2:{position:'right',min:0,max:maxV,title:{display:true,text:'MRR',font:{size:10},color:'#6b7280'},ticks:{font:{size:10},color:'#6b7280',callback:function(v){return fm(v);}},grid:{drawOnChartArea:false},border:{color:'#e9e5ff'}}
+    }
+  }
+});
+
+// Table
+var h='<thead><tr>'+
+  '<th class="lh">Quarter</th>'+
+  '<th colspan="3" style="text-align:center;border-left:1px solid var(--border);color:#6b7280">Trajectory A — £500k only</th>'+
+  '<th colspan="3" style="text-align:center;border-left:1px solid var(--border);color:var(--brand)">Trajectory B — pre-seed + seed</th>'+
+  '</tr><tr>'+
+  '<th class="lh"></th><th>SMB MRR</th><th>Enterprise MRR</th><th>Total MRR</th>'+
+  '<th>SMB MRR</th><th>Enterprise MRR</th><th>Total MRR</th>'+
+  '</tr></thead><tbody>';
+for(var j=0;j<QL.length;j++){
+  var av=qA[j],bv=qB[j],rc=[];
+  if(bv>=83333&&(j===0||qB[j-1]<83333))rc.push('m83');
+  else if(bv>=40000&&(j===0||qB[j-1]<40000))rc.push('m40');
+  else if(av>=10000&&(j===0||qA[j-1]<10000))rc.push('m10');
+  if(j===3)rc.push('seed-split');
+  var qlbl=QL[j]+(j<=2?'<span class="shared-lbl">shared</span>':'')+(j===3?'<span class="seed-lbl">seed capital deployed</span>':'');
+  h+='<tr'+(rc.length?' class="'+rc.join(' ')+'"':'')+'>'+
+    '<td>'+qlbl+'</td>'+
+    '<td>'+fm(qsA[j])+'</td><td>'+fm(qeA[j])+'</td><td><strong>'+fm(av)+'</strong></td>'+
+    '<td>'+fm(qsB[j])+'</td><td>'+fm(qeB[j])+'</td><td><strong>'+fm(bv)+'</strong></td>'+
+  '</tr>';
+}
+document.getElementById('qtbl').innerHTML=h+'</tbody>';
+</script>
+</body>
+</html>
